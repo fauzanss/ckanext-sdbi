@@ -36,103 +36,131 @@ body:has(.sebaran-bpbd) header.masthead {
   z-index: 120;
   display: flex;
   align-items: center;
-  gap: 12px 16px;
-  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 64px;
   padding: 10px 16px;
   font-size: 16px;
   color: var(--sb-ink);
   background: #fff;
   border-bottom: 1px solid #dadce0;
-  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.08);
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.12);
+}
+
+/* Back: ghost button on the left, where people expect "go back" */
+.sebaran-bpbd__back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0 14px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: #3c4043;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: background 160ms ease-out, color 160ms ease-out;
+}
+
+.sebaran-bpbd__back:hover {
+  color: var(--sb-ink);
+  text-decoration: none;
+  background: #f1f3f4;
+}
+
+.sebaran-bpbd__back:focus-visible {
+  outline: 2px solid var(--sb-teal);
+  outline-offset: 2px;
+}
+
+.sebaran-bpbd__divider {
+  flex: none;
+  width: 1px;
+  height: 28px;
+  background: #dadce0;
 }
 
 .sebaran-bpbd__logo {
-  flex: 0 0 auto;
+  flex: none;
   display: flex;
   align-items: center;
   line-height: 0;
+  border-radius: 50%;
 }
 
 .sebaran-bpbd__logo img {
   display: block;
+  width: 40px;
   height: 40px;
-  width: auto;
+  object-fit: contain;
 }
 
 .sebaran-bpbd__brand {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.sebaran-bpbd__back {
-  display: inline-flex;
+.sebaran-bpbd__actions {
+  flex: none;
+  display: flex;
   align-items: center;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #fff;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid #b71c1c;
-  border-radius: 999px;
-  background: #c62828;
-  transition: background 160ms ease-out, box-shadow 160ms ease-out;
-}
-
-.sebaran-bpbd__back:hover,
-.sebaran-bpbd__back:focus-visible {
-  color: #fff;
-  text-decoration: none;
-  background: #b71c1c;
-  box-shadow: var(--sb-shadow);
-}
-
-.sebaran-bpbd__back:focus-visible {
-  outline: 2px solid #ef9a9a;
-  outline-offset: 2px;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .sebaran-bpbd__download,
 .sebaran-bpbd__upload-open {
   display: inline-flex;
   align-items: center;
-  padding: 8px 14px;
-  font-size: 13px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px 0 12px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.2;
-  color: #3c4043;
+  line-height: 1;
+  color: #1a73e8;
   text-decoration: none;
   cursor: pointer;
   border: 1px solid #dadce0;
   border-radius: 999px;
   background: #fff;
-  transition: background 160ms ease-out, box-shadow 160ms ease-out;
+  transition: background 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.sebaran-bpbd__upload-open {
+  color: #3c4043;
 }
 
 .sebaran-bpbd__download:hover,
-.sebaran-bpbd__upload-open:hover,
-.sebaran-bpbd__download:focus-visible,
-.sebaran-bpbd__upload-open:focus-visible {
-  color: #202124;
+.sebaran-bpbd__upload-open:hover {
   text-decoration: none;
-  background: #f8f9fa;
-  box-shadow: var(--sb-shadow);
+  border-color: #aecbfa;
+  background: #f4f8fe;
+}
+
+.sebaran-bpbd__download:hover {
+  color: #185abc;
+}
+
+.sebaran-bpbd__upload-open:hover {
+  color: var(--sb-ink);
 }
 
 .sebaran-bpbd__download:focus-visible,
 .sebaran-bpbd__upload-open:focus-visible {
+  text-decoration: none;
   outline: 2px solid var(--sb-teal);
   outline-offset: 2px;
 }
 
-.sebaran-bpbd__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
+.sebaran-bpbd__download svg,
+.sebaran-bpbd__upload-open svg {
+  flex: none;
 }
 
 .sebaran-bpbd__bar h1 {
@@ -145,10 +173,16 @@ body:has(.sebaran-bpbd) header.masthead {
   line-height: 1.2;
   color: var(--sb-ink);
   background: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sebaran-bpbd__count {
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
   color: #5f6368;
 }
@@ -364,7 +398,7 @@ body:has(.sebaran-bpbd) header.masthead {
 
 .sebaran-bpbd__chips {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 
@@ -402,6 +436,10 @@ body:has(.sebaran-bpbd) header.masthead {
   height: 100%;
   margin: 0;
   cursor: pointer;
+}
+
+.sebaran-bpbd__chip-label {
+  white-space: nowrap;
 }
 
 .sebaran-bpbd__chip-label::before {
@@ -797,15 +835,36 @@ body:has(.sebaran-bpbd) header.masthead {
   color: var(--sb-ink);
 }
 
+.sebaran-bpbd__btn-text {
+  white-space: nowrap;
+}
+
 @media (max-width: 720px) {
   .sebaran-bpbd__bar {
-    align-items: flex-start;
-    padding: 10px 12px 12px;
+    gap: 8px;
+    min-height: 56px;
+    padding: 8px 12px;
   }
 
-  .sebaran-bpbd__actions {
-    width: 100%;
-    margin-left: 0;
+  .sebaran-bpbd__divider {
+    display: none;
+  }
+
+  /* Icon-only buttons on small screens (labels stay available to screen readers) */
+  .sebaran-bpbd__back,
+  .sebaran-bpbd__download,
+  .sebaran-bpbd__upload-open {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sebaran-bpbd__btn-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
   }
 
   .sebaran-bpbd__float {
