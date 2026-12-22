@@ -130,20 +130,21 @@
       setExploreStatus('Fit tidak tersedia.');
       return;
     }
+    resetLayers();
     var bounds = U.bpbdBounds(visibleBpbdFeatures());
     if (!bounds) {
-      setExploreStatus('Belum ada titik terpetakan untuk filter aktif.');
+      setExploreStatus('Belum ada titik terpetakan.');
       return;
     }
-    var bar = document.querySelector('.sebaran-bpbd__bar');
-    var topPad = bar ? Math.ceil(bar.getBoundingClientRect().height) + 16 : 72;
+    updateLayerStatus();
     if (bounds.type === 'Point') {
       map.flyTo({ center: bounds.coordinates, zoom: 10 });
       return;
     }
-    map.fitBounds(
+    frameBounds(
       [[bounds.west, bounds.south], [bounds.east, bounds.north]],
-      { padding: { top: topPad, bottom: 48, left: 40, right: 40 }, maxZoom: 8 }
+      true,
+      { maxZoom: 8 }
     );
   }
 
@@ -196,12 +197,73 @@
     });
   }
 
+  // Sabang (barat) sampai Merauke (timur), Miangas (utara) sampai Pulau Rote (selatan).
+  var INDONESIA_BOUNDS = [[95.0, -11.3], [141.2, 6.2]];
+
+  // Kandidat padding (ruang bebas di dalam kanvas peta). Panel kiri boleh menimpa
+  // laut kosong di barat laut, jadi ada dua penataan:
+  //  - "pita atas": kosongkan area di bawah panel, lebar penuh kanvas
+  //  - "kolom kiri": kosongkan kolom di kanan panel (hanya layar lebar)
+  // bestCamera() memilih yang menghasilkan zoom terbesar.
+  function framePaddings() {
+    var canvas = document.getElementById('sebaran-bpbd-map');
+    var floatEl = document.querySelector('.sebaran-bpbd__float');
+    var base = { top: 16, bottom: 40, left: 16, right: 16 };
+    if (!canvas || !floatEl) {
+      return [base];
+    }
+    var c = canvas.getBoundingClientRect();
+    var f = floatEl.getBoundingClientRect();
+    var list = [{
+      top: Math.max(base.top, Math.ceil(f.bottom - c.top) + 8),
+      bottom: base.bottom, left: base.left, right: base.right
+    }];
+    if (f.right < c.width * 0.5) {
+      list.push({
+        top: base.top, bottom: base.bottom,
+        left: Math.ceil(f.right - c.left) + 16, right: base.right
+      });
+    }
+    return list;
+  }
+
+  function bestCamera(bounds, extra) {
+    var best = null;
+    framePaddings().forEach(function (padding) {
+      var opts = { padding: padding };
+      if (extra && extra.maxZoom) {
+        opts.maxZoom = extra.maxZoom;
+      }
+      var cam = map.cameraForBounds(bounds, opts);
+      if (cam && (!best || cam.zoom > best.zoom)) {
+        best = cam;
+      }
+    });
+    return best;
+  }
+
+  function frameBounds(bounds, animate, extra) {
+    var cam = bestCamera(bounds, extra);
+    if (!cam) {
+      return;
+    }
+    if (animate) {
+      map.easeTo({ center: cam.center, zoom: cam.zoom, duration: 600 });
+    } else {
+      map.jumpTo({ center: cam.center, zoom: cam.zoom });
+    }
+  }
+
+  function frameIndonesia(animate) {
+    frameBounds(INDONESIA_BOUNDS, animate);
+  }
+
   applyHeaderOffset();
   map = new maplibregl.Map({
     container: 'sebaran-bpbd-map',
     style: 'https://tiles.openfreemap.org/styles/bright',
-    center: [118.0, -2.5],
-    zoom: 5.0,
+    bounds: INDONESIA_BOUNDS,
+    fitBoundsOptions: { padding: framePaddings()[0] },
     attributionControl: false
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'top-right');
@@ -229,7 +291,9 @@
       strong.textContent = count;
     }
     enableExploreControls();
+    updateLayerCounts();
     syncBpbdPointFilter();
+    updateLayerStatus();
   }
 
   function visibleBpbdFeatures() {
@@ -248,6 +312,62 @@
         return showKab;
       }
       return false;
+    });
+  }
+
+  function layerChecked(id) {
+    return !!(document.getElementById(id) || {}).checked;
+  }
+
+  function updateLayerCounts() {
+    var prov = 0;
+    var kab = 0;
+    bpbdFeatures.forEach(function (feature) {
+      var tingkat = ((feature.properties || {}).tingkat || '').toLowerCase();
+      if (tingkat === 'provinsi') {
+        prov += 1;
+      } else if (tingkat === 'kabupaten') {
+        kab += 1;
+      }
+    });
+    [['count-provinsi', prov], ['count-kabupaten', kab],
+      ['sebaran-bpbd-fit-count', bpbdFeatures.length]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) {
+        el.textContent = pair[1];
+      }
+    });
+  }
+
+  // One line under the layer chips that always says what is on the map right now.
+  function updateLayerStatus() {
+    var el = document.getElementById('sebaran-bpbd-layer-status');
+    if (!el || !bpbdFeatures.length) {
+      return;
+    }
+    var warn = false;
+    var msg;
+    if (!layerChecked('layer-bpbd')) {
+      msg = 'Titik BPBD disembunyikan.';
+    } else if (!layerChecked('layer-provinsi') && !layerChecked('layer-kabupaten')) {
+      msg = 'Pilih minimal satu tingkat untuk menampilkan titik.';
+      warn = true;
+    } else {
+      msg = 'Menampilkan ' + visibleBpbdFeatures().length + ' dari ' +
+        bpbdFeatures.length + ' titik.';
+    }
+    el.textContent = msg;
+    el.classList.toggle('is-warn', warn);
+  }
+
+  // "Tampilkan semua titik" means everything: turn every layer back on first.
+  function resetLayers() {
+    ['layer-provinsi', 'layer-kabupaten', 'layer-bpbd'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && !el.checked) {
+        el.checked = true;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     });
   }
 
@@ -566,6 +686,7 @@
 
   map.on('load', function () {
     map.resize();
+    frameIndonesia(false);
 
     fetch('/data/boundaries/provinsi.geojson')
       .then(function (res) { return res.json(); })
@@ -638,7 +759,17 @@
         applyBpbdData(geojson);
         addBpbdLayers();
       })
-      .catch(function () {});
+      .catch(function () {
+        var count = document.getElementById('sebaran-bpbd-fit-count');
+        var status = document.getElementById('sebaran-bpbd-layer-status');
+        if (count) {
+          count.textContent = 'Gagal';
+        }
+        if (status) {
+          status.textContent = 'Titik BPBD gagal dimuat. Muat ulang halaman.';
+          status.classList.add('is-warn');
+        }
+      });
   });
 
   function bindToggle(checkboxId, layerIds) {
@@ -653,6 +784,7 @@
       if (checkboxId === 'layer-provinsi' || checkboxId === 'layer-kabupaten' || checkboxId === 'layer-bpbd') {
         syncBpbdPointFilter();
       }
+      updateLayerStatus();
     });
   }
 

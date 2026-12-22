@@ -275,19 +275,47 @@ body:has(.sebaran-bpbd) header.masthead {
 }
 
 .sebaran-bpbd__fit {
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  justify-content: flex-start;
   color: #fff;
   border: 0;
   background: var(--sb-teal);
+  transition: background 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.sebaran-bpbd__fit-icon {
+  flex: none;
+}
+
+.sebaran-bpbd__fit-count {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .sebaran-bpbd__fit:hover:not(:disabled),
 .sebaran-bpbd__fit:focus-visible:not(:disabled) {
-  filter: brightness(1.05);
+  background: #1765cc;
+  box-shadow: 0 1px 3px rgba(26, 115, 232, 0.45);
+}
+
+.sebaran-bpbd__fit:focus-visible {
+  outline: 2px solid #1765cc;
+  outline-offset: 2px;
+}
+
+.sebaran-bpbd__fit:active:not(:disabled) {
+  background: #185abc;
 }
 
 .sebaran-bpbd__fit:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+  opacity: 0.65;
+  cursor: progress;
 }
 
 .sebaran-bpbd__gmaps {
@@ -303,11 +331,10 @@ body:has(.sebaran-bpbd) header.masthead {
 }
 
 .sebaran-bpbd__layers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  gap: 10px;
   margin: 0;
-  padding: 10px;
+  padding: 12px;
   border: 0;
   background: #fff;
   border-radius: 8px;
@@ -323,54 +350,178 @@ body:has(.sebaran-bpbd) header.masthead {
   white-space: nowrap;
 }
 
+.sebaran-bpbd__group-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sb-ink);
+}
+
+.sebaran-bpbd__group-title span {
+  font-weight: 400;
+  color: #5f6368;
+}
+
+.sebaran-bpbd__chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Toggle chip: the whole chip changes state, so on/off is readable without
+   a native checkbox (the input stays in the DOM for keyboard and screen readers). */
 .sebaran-bpbd__chip {
+  --chip: var(--sb-teal);
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
+  min-height: 40px;
   margin: 0;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: #3c4043;
+  color: #5f6368;
   cursor: pointer;
-  border-radius: 999px;
-  background: #f1f3f4;
-  transition: background 160ms ease-out;
+  user-select: none;
+  border: 1.5px solid #dadce0;
+  border-radius: 10px;
+  background: #fff;
+  transition: background 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
 }
 
-.sebaran-bpbd__chip:hover {
-  background: #e8eaed;
-}
-
-.sebaran-bpbd__chip:has(input:focus-visible) {
-  outline: 2px solid var(--sb-teal);
-  outline-offset: 2px;
+.sebaran-bpbd__chip--kabupaten {
+  --chip: var(--sb-kab);
 }
 
 .sebaran-bpbd__chip input {
-  width: 14px;
-  height: 14px;
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  accent-color: var(--sb-teal);
+  cursor: pointer;
 }
 
-.sebaran-bpbd__chip span::before {
+.sebaran-bpbd__chip-label::before {
   content: "";
   display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border: 2px solid var(--chip);
   border-radius: 99px;
-  vertical-align: 1px;
-  background: #1a73e8;
+  vertical-align: -1px;
+  background: transparent;
+  transition: background 160ms ease-out;
 }
 
-.sebaran-bpbd__chip--kabupaten span::before {
-  background: #e37400;
+.sebaran-bpbd__chip-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #80868b;
 }
 
-.sebaran-bpbd__chip--bpbd span::before {
-  background: #d93025;
+.sebaran-bpbd__chip:hover {
+  border-color: var(--chip);
+}
+
+.sebaran-bpbd__chip:has(input:checked) {
+  color: var(--sb-ink);
+  border-color: var(--chip);
+  background: color-mix(in srgb, var(--chip) 12%, white);
+}
+
+.sebaran-bpbd__chip:has(input:checked) .sebaran-bpbd__chip-label::before {
+  background: var(--chip);
+}
+
+.sebaran-bpbd__chip:has(input:focus-visible) {
+  outline: 2px solid var(--chip);
+  outline-offset: 2px;
+}
+
+/* Master switch for the red BPBD points */
+.sebaran-bpbd__switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sb-ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.sebaran-bpbd__switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.sebaran-bpbd__switch-track {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: #bdc1c6;
+  transition: background 160ms ease-out;
+}
+
+.sebaran-bpbd__switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 160ms ease-out;
+}
+
+.sebaran-bpbd__switch input:checked + .sebaran-bpbd__switch-track {
+  background: var(--sb-point);
+}
+
+.sebaran-bpbd__switch input:checked + .sebaran-bpbd__switch-track::after {
+  transform: translateX(16px);
+}
+
+.sebaran-bpbd__switch input:focus-visible + .sebaran-bpbd__switch-track {
+  outline: 2px solid var(--sb-point);
+  outline-offset: 2px;
+}
+
+.sebaran-bpbd__layer-status {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #5f6368;
+}
+
+.sebaran-bpbd__layer-status.is-warn {
+  color: #b3261e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sebaran-bpbd__chip,
+  .sebaran-bpbd__chip-label::before,
+  .sebaran-bpbd__switch-track,
+  .sebaran-bpbd__switch-track::after,
+  .sebaran-bpbd__fit {
+    transition: none;
+  }
 }
 
 #sebaran-bpbd-map {

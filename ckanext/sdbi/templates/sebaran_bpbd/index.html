@@ -11,7 +11,7 @@
 {% block styles %}
 {{ super() }}
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" />
-<link rel="stylesheet" href="/css/sebaran_bpbd.css?v=28" />
+<link rel="stylesheet" href="/css/sebaran_bpbd.css?v=29" />
 {% endblock %}
 
 {% block footer %}{% endblock %}
@@ -68,35 +68,50 @@
       <ul id="sebaran-bpbd-search-results" class="sebaran-bpbd__search-results" hidden role="listbox"></ul>
       <p id="sebaran-bpbd-search-status" class="sebaran-bpbd__search-status" role="status"></p>
       <div class="sebaran-bpbd__float-actions">
-        <button type="button" id="sebaran-bpbd-fit-all" class="sebaran-bpbd__fit" disabled>Tampilkan semua titik</button>
-        <a id="sebaran-bpbd-open-gmaps" class="sebaran-bpbd__gmaps" href="https://www.google.com/maps/@-2.5,118,5z" target="_blank" rel="noopener">Buka di Google Maps</a>
+        <button type="button" id="sebaran-bpbd-fit-all" class="sebaran-bpbd__fit" disabled
+          title="Aktifkan semua layer dan zoom ke seluruh titik BPBD">
+          <svg class="sebaran-bpbd__fit-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+            <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+          </svg>
+          <span>Tampilkan semua titik</span>
+          <span class="sebaran-bpbd__fit-count" id="sebaran-bpbd-fit-count">Memuat…</span>
+        </button>
+        <!-- <a id="sebaran-bpbd-open-gmaps" class="sebaran-bpbd__gmaps" href="https://www.google.com/maps/@-2.5,118,5z" target="_blank" rel="noopener">Buka di Google Maps</a> -->
       </div>
     </div>
     <fieldset class="sebaran-bpbd__layers">
       <legend>Layer peta</legend>
-      <label class="sebaran-bpbd__chip sebaran-bpbd__chip--provinsi">
-        <input type="checkbox" id="layer-provinsi" checked>
-        <span>Provinsi</span>
+      <p class="sebaran-bpbd__group-title">Tingkat BPBD <span>(batas wilayah dan titik)</span></p>
+      <div class="sebaran-bpbd__chips">
+        <label class="sebaran-bpbd__chip sebaran-bpbd__chip--provinsi">
+          <input type="checkbox" id="layer-provinsi" checked>
+          <span class="sebaran-bpbd__chip-label">Provinsi</span>
+          <span class="sebaran-bpbd__chip-count" id="count-provinsi"></span>
+        </label>
+        <label class="sebaran-bpbd__chip sebaran-bpbd__chip--kabupaten">
+          <input type="checkbox" id="layer-kabupaten" checked>
+          <span class="sebaran-bpbd__chip-label">Kabupaten/Kota</span>
+          <span class="sebaran-bpbd__chip-count" id="count-kabupaten"></span>
+        </label>
+      </div>
+      <label class="sebaran-bpbd__switch">
+        <input type="checkbox" id="layer-bpbd" role="switch" checked>
+        <span class="sebaran-bpbd__switch-track" aria-hidden="true"></span>
+        <span class="sebaran-bpbd__switch-text">Titik BPBD</span>
       </label>
-      <label class="sebaran-bpbd__chip sebaran-bpbd__chip--kabupaten">
-        <input type="checkbox" id="layer-kabupaten" checked>
-        <span>Kabupaten/Kota</span>
-      </label>
-      <label class="sebaran-bpbd__chip sebaran-bpbd__chip--bpbd">
-        <input type="checkbox" id="layer-bpbd" checked>
-        <span>Titik BPBD</span>
-      </label>
+      <p id="sebaran-bpbd-layer-status" class="sebaran-bpbd__layer-status" role="status" aria-live="polite"></p>
     </fieldset>
   </div>
 
   <div id="sebaran-bpbd-map" role="application" aria-label="Peta sebaran BPBD seluruh Indonesia"></div>
 
   <p class="sebaran-bpbd__attrib">
-    Centang Provinsi/Kabupaten untuk batas wilayah dan titik BPBD sesuai tingkat. Titik BPBD adalah sakelar master. Peta dasar: OpenFreeMap Bright / OSM. Navigasi detail: Google Maps.
+    Peta dasar: OpenFreeMap Bright / OSM. Navigasi detail: Google Maps.
   </p>
 </div>
 <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/supercluster@8.0.1/dist/supercluster.min.js"></script>
 <script src="/js/sebaran_bpbd_utils.js?v=27"></script>
-<script src="/js/sebaran_bpbd.js?v=27"></script>
+<script src="/js/sebaran_bpbd.js?v=30"></script>
 {% endblock %}
